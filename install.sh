@@ -121,9 +121,23 @@ prompt_domain() {
 install_dependencies() {
     log_step "Шаг 1/8: Обновление системы и установка зависимостей"
 
+    export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
-    apt-get upgrade -y -qq
+    apt-get upgrade -y -qq -o Dpkg::Options::="--force-confold"
     apt-get install -y -qq curl git ufw wget gnupg lsb-release ca-certificates apt-transport-https
+
+    # Создать swap если его нет (нужен для сборки Docker на серверах с малым RAM)
+    if ! swapon --show | grep -q '/swapfile'; then
+        log_info "Создание swap-файла (2 ГБ) для сборки..."
+        fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048
+        chmod 600 /swapfile
+        mkswap /swapfile
+        swapon /swapfile
+        grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+        log_success "Swap создан (2 ГБ)"
+    else
+        log_success "Swap уже настроен"
+    fi
 
     log_success "Система обновлена, зависимости установлены"
 }

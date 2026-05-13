@@ -1,7 +1,8 @@
 FROM node:20-alpine AS frontend-build
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
-RUN npm ci
+ENV NODE_OPTIONS="--max-old-space-size=512"
+RUN npm install --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
