@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Mic, MicOff, Video, VideoOff, PhoneOff,
-  Copy, LayoutGrid, User, Loader2, LogIn,
+  Copy, LayoutGrid, User, Loader2, LogIn, Lock, ShieldCheck,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { api } from '@/api/client'
@@ -23,6 +23,9 @@ export default function Room() {
   const [guestName, setGuestName] = useState('')
   const [joining, setJoining] = useState(false)
   const [hasJoined, setHasJoined] = useState(false)
+  const [roomPassword, setRoomPassword] = useState('')
+  const [passwordVerified, setPasswordVerified] = useState(false)
+  const [verifyingPassword, setVerifyingPassword] = useState(false)
 
   const webrtc = useWebRTC({
     roomSlug: slug || '',
@@ -42,7 +45,24 @@ export default function Room() {
       .finally(() => setLoading(false))
   }, [slug, navigate])
 
+  const handleVerifyPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setVerifyingPassword(true)
+    try {
+      await api.post(`/rooms/${slug}/verify-password`, { password: roomPassword })
+      setPasswordVerified(true)
+      toast.success('Пароль принят!')
+    } catch {
+      toast.error('Неверный пароль')
+    } finally {
+      setVerifyingPassword(false)
+    }
+  }
+
   const handleJoin = async () => {
+    if (room?.has_password && !passwordVerified) {
+      return
+    }
     if (!user) {
       setShowGuestForm(true)
       return
@@ -127,12 +147,59 @@ export default function Room() {
             </motion.div>
 
             <h1 className="text-3xl font-bold text-white mb-2">{room.name}</h1>
+            {room.has_password && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-medium mb-3">
+                <Lock className="w-3 h-3" />
+                Защищено паролем
+              </span>
+            )}
             {room.description && (
               <p className="text-dark-400 mb-6">{room.description}</p>
             )}
 
             <AnimatePresence mode="wait">
-              {showGuestForm ? (
+              {room.has_password && !passwordVerified ? (
+                <motion.form
+                  key="password-form"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  onSubmit={handleVerifyPassword}
+                  className="space-y-4"
+                >
+                  <div>
+                    <label className="block text-sm text-dark-300 mb-1.5 text-left">
+                      <span className="flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5" />
+                        Введите пароль комнаты
+                      </span>
+                    </label>
+                    <input
+                      type="password"
+                      value={roomPassword}
+                      onChange={(e) => setRoomPassword(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-dark-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                      placeholder="Пароль"
+                      required
+                      autoFocus
+                    />
+                  </div>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    type="submit"
+                    disabled={verifyingPassword}
+                    className="w-full py-3 rounded-xl gradient-bg text-white font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {verifyingPassword ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="w-5 h-5" />
+                    )}
+                    {verifyingPassword ? 'Проверка...' : 'Подтвердить'}
+                  </motion.button>
+                </motion.form>
+              ) : showGuestForm ? (
                 <motion.form
                   key="guest-form"
                   initial={{ opacity: 0, y: 10 }}
@@ -226,10 +293,10 @@ export default function Room() {
         animate={{ y: 0, opacity: 1 }}
         className="flex items-center justify-between px-4 py-3 glass border-b border-white/5"
       >
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold text-white">{room.name}</h2>
-          <span className="px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 text-xs font-medium">
-            {participantsList.length + 1} участн.
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <h2 className="text-sm sm:text-lg font-semibold text-white truncate">{room.name}</h2>
+          <span className="px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 text-xs font-medium flex-shrink-0">
+            {participantsList.length + 1}
           </span>
         </div>
 
@@ -256,7 +323,7 @@ export default function Room() {
       </motion.div>
 
       {/* Video grid */}
-      <div className="flex-1 p-4 overflow-auto">
+      <div className="flex-1 p-2 sm:p-4 overflow-auto">
         <AnimatePresence mode="popLayout">
           {viewMode === 'gallery' ? (
             <motion.div
@@ -264,14 +331,14 @@ export default function Room() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className={`grid gap-3 h-full ${
+              className={`grid gap-2 sm:gap-3 h-full ${
                 participantsList.length === 0
                   ? 'grid-cols-1'
                   : participantsList.length <= 1
                     ? 'grid-cols-1 sm:grid-cols-2'
                     : participantsList.length <= 3
-                      ? 'grid-cols-2'
-                      : 'grid-cols-2 lg:grid-cols-3'
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
               }`}
             >
               {/* Local video */}
@@ -332,7 +399,7 @@ export default function Room() {
                 <div className="flex gap-2 overflow-x-auto pb-2">
                   {/* Show local in strip if someone else is speaking */}
                   {activeSpeaker && (
-                    <div className="w-48 flex-shrink-0">
+                    <div className="w-32 sm:w-48 flex-shrink-0">
                       <VideoPlayer
                         stream={webrtc.localStream}
                         displayName={user?.display_name || 'Вы'}
@@ -369,41 +436,41 @@ export default function Room() {
       <motion.div
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="flex items-center justify-center gap-4 px-4 py-4 glass border-t border-white/5"
+        className="flex items-center justify-center gap-3 sm:gap-4 px-4 py-3 sm:py-4 glass border-t border-white/5"
       >
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={webrtc.toggleMute}
-          className={`p-4 rounded-2xl transition-colors ${
+          className={`p-3 sm:p-4 rounded-2xl transition-colors ${
             webrtc.isMuted
               ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
               : 'glass glass-hover text-white'
           }`}
         >
-          {webrtc.isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
+          {webrtc.isMuted ? <MicOff className="w-5 h-5 sm:w-6 sm:h-6" /> : <Mic className="w-5 h-5 sm:w-6 sm:h-6" />}
         </motion.button>
 
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={webrtc.toggleVideo}
-          className={`p-4 rounded-2xl transition-colors ${
+          className={`p-3 sm:p-4 rounded-2xl transition-colors ${
             webrtc.isVideoOff
               ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
               : 'glass glass-hover text-white'
           }`}
         >
-          {webrtc.isVideoOff ? <VideoOff className="w-6 h-6" /> : <Video className="w-6 h-6" />}
+          {webrtc.isVideoOff ? <VideoOff className="w-5 h-5 sm:w-6 sm:h-6" /> : <Video className="w-5 h-5 sm:w-6 sm:h-6" />}
         </motion.button>
 
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={handleLeave}
-          className="p-4 rounded-2xl bg-red-500 hover:bg-red-600 text-white transition-colors"
+          className="p-3 sm:p-4 rounded-2xl bg-red-500 hover:bg-red-600 text-white transition-colors"
         >
-          <PhoneOff className="w-6 h-6" />
+          <PhoneOff className="w-5 h-5 sm:w-6 sm:h-6" />
         </motion.button>
       </motion.div>
     </div>

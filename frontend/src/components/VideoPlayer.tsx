@@ -35,9 +35,9 @@ export default function VideoPlayer({
   const hasVideo = stream && stream.getVideoTracks().some((t) => t.enabled) && !isVideoOff
 
   const sizeClasses = {
-    small: 'aspect-video min-h-[120px]',
-    normal: 'aspect-video min-h-[200px]',
-    large: 'aspect-video min-h-[400px]',
+    small: 'aspect-video min-h-[80px] sm:min-h-[120px]',
+    normal: 'aspect-video min-h-[140px] sm:min-h-[200px]',
+    large: 'aspect-video min-h-[200px] sm:min-h-[400px]',
   }
 
   return (

@@ -1,6 +1,7 @@
 import re
 import uuid
 
+import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,7 +11,7 @@ from auth import get_current_user, get_optional_user
 from config import settings
 from database import get_db
 from models import Room, User
-from schemas import RoomCreate, RoomUpdate, RoomResponse, RoomListResponse, UserResponse
+from schemas import RoomCreate, RoomUpdate, RoomResponse, RoomListResponse, RoomVerifyPassword, UserResponse
 from utils import save_avatar
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
@@ -36,6 +37,7 @@ def room_to_response(room: Room) -> RoomResponse:
         owner_id=room.owner_id,
         owner=owner_resp,
         is_active=room.is_active,
+        has_password=room.password_hash is not None,
         created_at=room.created_at,
         share_url=f"https://{settings.DOMAIN}/room/{room.slug}",
     )
@@ -48,10 +50,14 @@ async def create_room(
     db: AsyncSession = Depends(get_db),
 ):
     slug = slugify(data.name)
+    password_hash = None
+    if data.password:
+        password_hash = bcrypt.hashpw(data.password.encode(), bcrypt.gensalt()).decode()
     room = Room(
         name=data.name,
         slug=slug,
         description=data.description,
+        password_hash=password_hash,
         owner_id=user.id,
     )
     db.add(room)
@@ -134,6 +140,10 @@ async def update_room(
         room.name = data.name
     if data.description is not None:
         room.description = data.description
+    if data.remove_password:
+        room.password_hash = None
+    elif data.password is not None:
+        room.password_hash = bcrypt.hashpw(data.password.encode(), bcrypt.gensalt()).decode()
 
     await db.commit()
     await db.refresh(room)
@@ -179,3 +189,21 @@ async def delete_room(
     room.is_active = False
     await db.commit()
     return {"detail": "Room deleted"}
+
+
+@router.post("/{slug}/verify-password")
+async def verify_room_password(
+    slug: str,
+    data: RoomVerifyPassword,
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Room).where(Room.slug == slug))
+    room = result.scalar_one_or_none()
+    if not room:
+        raise HTTPException(status_code=404, detail="Room not found")
+    if not room.password_hash:
+        return {"valid": True}
+    valid = bcrypt.checkpw(data.password.encode(), room.password_hash.encode())
+    if not valid:
+        raise HTTPException(status_code=403, detail="Неверный пароль")
+    return {"valid": True}

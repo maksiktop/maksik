@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Search, X, Loader2 } from 'lucide-react'
+import { Plus, Search, X, Loader2, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { api } from '@/api/client'
 import type { Room, RoomListResponse } from '@/types'
@@ -16,6 +16,7 @@ export default function Dashboard() {
   const [showCreate, setShowCreate] = useState(searchParams.get('create') === 'true')
   const [newRoomName, setNewRoomName] = useState('')
   const [newRoomDesc, setNewRoomDesc] = useState('')
+  const [newRoomPassword, setNewRoomPassword] = useState('')
   const [creating, setCreating] = useState(false)
   const [activeTab, setActiveTab] = useState<'all' | 'my'>('all')
 
@@ -53,11 +54,13 @@ export default function Dashboard() {
       await api.post<Room>('/rooms', {
         name: newRoomName,
         description: newRoomDesc || null,
+        password: newRoomPassword || null,
       })
       toast.success('Комната создана!')
       setShowCreate(false)
       setNewRoomName('')
       setNewRoomDesc('')
+      setNewRoomPassword('')
       fetchRooms()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Ошибка создания')
@@ -167,7 +170,7 @@ export default function Dashboard() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm"
               onClick={() => setShowCreate(false)}
             >
               <motion.div
@@ -175,7 +178,7 @@ export default function Dashboard() {
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md glass rounded-3xl p-8"
+                className="w-full max-w-md glass rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-bold text-white">Новая комната</h2>
@@ -205,6 +208,22 @@ export default function Dashboard() {
                       className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-dark-500 focus:outline-none focus:border-indigo-500 transition-colors resize-none"
                       placeholder="Опишите комнату..."
                       rows={3}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm text-dark-300 mb-1.5">
+                      <span className="flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5" />
+                        Пароль (необязательно)
+                      </span>
+                    </label>
+                    <input
+                      type="password"
+                      value={newRoomPassword}
+                      onChange={(e) => setNewRoomPassword(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-dark-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                      placeholder="Оставьте пустым для открытой комнаты"
                     />
                   </div>
 

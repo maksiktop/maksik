@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Users, Copy, ExternalLink } from 'lucide-react'
+import { Users, Copy, ExternalLink, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import type { Room } from '@/types'
 import Avatar from './Avatar'
@@ -31,8 +31,9 @@ export default function RoomCard({ room, index }: RoomCardProps) {
           <div className="flex items-start gap-4">
             <Avatar src={room.avatar_url} name={room.name} size="lg" />
             <div className="flex-1 min-w-0">
-              <h3 className="text-lg font-semibold text-white truncate group-hover:text-indigo-400 transition-colors">
+              <h3 className="text-lg font-semibold text-white truncate group-hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                 {room.name}
+                {room.has_password && <Lock className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />}
               </h3>
               {room.description && (
                 <p className="text-sm text-dark-400 mt-1 line-clamp-2">{room.description}</p>

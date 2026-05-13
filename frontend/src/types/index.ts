@@ -16,6 +16,7 @@ export interface Room {
   owner_id: string
   owner: User | null
   is_active: boolean
+  has_password: boolean
   created_at: string
   share_url: string | null
 }

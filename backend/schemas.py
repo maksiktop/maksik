@@ -45,11 +45,14 @@ class UserUpdate(BaseModel):
 class RoomCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     description: str | None = Field(None, max_length=500)
+    password: str | None = Field(None, min_length=1, max_length=100)
 
 
 class RoomUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=100)
     description: str | None = Field(None, max_length=500)
+    password: str | None = Field(None, max_length=100)
+    remove_password: bool = False
 
 
 class RoomResponse(BaseModel):
@@ -61,10 +64,15 @@ class RoomResponse(BaseModel):
     owner_id: str
     owner: UserResponse | None = None
     is_active: bool
+    has_password: bool = False
     created_at: datetime
     share_url: str | None = None
 
     model_config = {"from_attributes": True}
+
+
+class RoomVerifyPassword(BaseModel):
+    password: str
 
 
 class RoomListResponse(BaseModel):

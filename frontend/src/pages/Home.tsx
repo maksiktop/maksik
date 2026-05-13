@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative pt-20 pb-32 px-4">
+      <section className="relative pt-16 pb-16 sm:pt-20 sm:pb-32 px-4">
         <div className="max-w-5xl mx-auto text-center">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
@@ -34,7 +34,7 @@ export default function Home() {
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.5 }}
-            className="text-5xl sm:text-7xl font-extrabold leading-tight mb-6"
+            className="text-4xl sm:text-5xl md:text-7xl font-extrabold leading-tight mb-6"
           >
             <span className="text-white">Общайтесь</span>
             <br />
@@ -45,7 +45,7 @@ export default function Home() {
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-xl text-dark-400 max-w-2xl mx-auto mb-10"
+            className="text-base sm:text-xl text-dark-400 max-w-2xl mx-auto mb-8 sm:mb-10 px-2"
           >
             ТелеМост — платформа для видеозвонков. Создайте комнату, поделитесь ссылкой
             и начните общаться в один клик.
@@ -62,7 +62,7 @@ export default function Home() {
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="px-8 py-4 rounded-2xl gradient-bg text-white text-lg font-semibold shadow-lg shadow-indigo-500/25"
+                  className="px-6 sm:px-8 py-3 sm:py-4 rounded-2xl gradient-bg text-white text-base sm:text-lg font-semibold shadow-lg shadow-indigo-500/25"
                 >
                   Мои комнаты
                 </motion.button>
@@ -73,7 +73,7 @@ export default function Home() {
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="px-8 py-4 rounded-2xl gradient-bg text-white text-lg font-semibold shadow-lg shadow-indigo-500/25"
+                    className="px-6 sm:px-8 py-3 sm:py-4 rounded-2xl gradient-bg text-white text-base sm:text-lg font-semibold shadow-lg shadow-indigo-500/25"
                   >
                     Начать бесплатно
                   </motion.button>
@@ -82,7 +82,7 @@ export default function Home() {
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="px-8 py-4 rounded-2xl glass glass-hover text-lg font-medium"
+                    className="px-6 sm:px-8 py-3 sm:py-4 rounded-2xl glass glass-hover text-base sm:text-lg font-medium"
                   >
                     Войти
                   </motion.button>
@@ -96,28 +96,28 @@ export default function Home() {
         <motion.div
           animate={{ y: [0, -20, 0] }}
           transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-40 left-10 w-20 h-20 rounded-2xl gradient-bg opacity-20 blur-sm"
+          className="absolute top-40 left-10 w-20 h-20 rounded-2xl gradient-bg opacity-20 blur-sm hidden sm:block"
         />
         <motion.div
           animate={{ y: [0, 20, 0] }}
           transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-60 right-20 w-16 h-16 rounded-full bg-purple-500 opacity-20 blur-sm"
+          className="absolute top-60 right-20 w-16 h-16 rounded-full bg-purple-500 opacity-20 blur-sm hidden sm:block"
         />
       </section>
 
       {/* Features */}
-      <section className="py-20 px-4">
+      <section className="py-12 sm:py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <motion.h2
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-3xl sm:text-4xl font-bold text-center mb-16"
+            className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-16"
           >
             Всё что нужно для <span className="gradient-text">видеосвязи</span>
           </motion.h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {features.map((feature, i) => (
               <motion.div
                 key={feature.title}
@@ -140,8 +140,8 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 px-4 border-t border-white/5">
-        <div className="max-w-6xl mx-auto flex items-center justify-between text-sm text-dark-500">
+      <footer className="py-6 sm:py-8 px-4 border-t border-white/5">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-dark-500">
           <div className="flex items-center gap-2">
             <Video className="w-4 h-4 text-indigo-500" />
             <span>ТелеМост</span>
