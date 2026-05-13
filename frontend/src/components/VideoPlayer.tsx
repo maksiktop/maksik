@@ -1,0 +1,93 @@
+import { useRef, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { MicOff } from 'lucide-react'
+import Avatar from './Avatar'
+
+interface VideoPlayerProps {
+  stream: MediaStream | null
+  displayName: string
+  avatarUrl: string | null
+  isMuted?: boolean
+  isVideoOff?: boolean
+  isSpeaking?: boolean
+  isLocal?: boolean
+  size?: 'normal' | 'large' | 'small'
+}
+
+export default function VideoPlayer({
+  stream,
+  displayName,
+  avatarUrl,
+  isMuted,
+  isVideoOff,
+  isSpeaking,
+  isLocal,
+  size = 'normal',
+}: VideoPlayerProps) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      videoRef.current.srcObject = stream
+    }
+  }, [stream])
+
+  const hasVideo = stream && stream.getVideoTracks().some((t) => t.enabled) && !isVideoOff
+
+  const sizeClasses = {
+    small: 'aspect-video min-h-[120px]',
+    normal: 'aspect-video min-h-[200px]',
+    large: 'aspect-video min-h-[400px]',
+  }
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      className={`relative rounded-2xl overflow-hidden glass ${sizeClasses[size]} ${
+        isSpeaking ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-dark-900' : ''
+      }`}
+    >
+      {hasVideo ? (
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted={isLocal}
+          className={`w-full h-full object-cover ${isLocal ? 'mirror' : ''}`}
+          style={isLocal ? { transform: 'scaleX(-1)' } : undefined}
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-dark-800">
+          <Avatar
+            src={avatarUrl}
+            name={displayName}
+            size={size === 'large' ? 'xl' : 'lg'}
+            isSpeaking={isSpeaking}
+          />
+        </div>
+      )}
+
+      {/* Name label */}
+      <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-xs text-white">
+          {isSpeaking && (
+            <motion.div
+              animate={{ scale: [1, 1.3, 1] }}
+              transition={{ duration: 0.5, repeat: Infinity }}
+              className="w-2 h-2 rounded-full bg-green-400"
+            />
+          )}
+          <span>{displayName}{isLocal ? ' (Вы)' : ''}</span>
+        </div>
+        {isMuted && (
+          <div className="px-2 py-1 rounded-lg bg-red-500/80 backdrop-blur-sm">
+            <MicOff className="w-3 h-3 text-white" />
+          </div>
+        )}
+      </div>
+    </motion.div>
+  )
+}
