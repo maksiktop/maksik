@@ -247,7 +247,9 @@ version: '3.8'
 
 services:
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
     container_name: telemost
     restart: unless-stopped
     expose:
@@ -407,7 +409,21 @@ start_application() {
 
     cd "$INSTALL_DIR"
 
-    log_info "Сборка Docker-образов (это займёт 2-5 минут)..."
+    # Собрать frontend на хосте (в Docker не хватает RAM на серверах с 1 ГБ)
+    log_info "Сборка frontend (на хосте через Docker)..."
+    docker run --rm \
+        -v "$INSTALL_DIR/frontend:/app" \
+        -w /app \
+        -e NODE_OPTIONS="--max-old-space-size=512" \
+        node:20-alpine sh -c "npm install --no-audit --no-fund && npm run build"
+
+    if [[ ! -d "$INSTALL_DIR/frontend/dist" ]]; then
+        log_error "Сборка frontend не удалась!"
+        exit 1
+    fi
+    log_success "Frontend собран"
+
+    log_info "Сборка Docker-образа backend..."
     docker compose -f docker-compose.prod.yml build --no-cache
 
     log_info "Запуск контейнеров..."
@@ -520,6 +536,9 @@ set -euo pipefail
 echo "Обновление ТелеМост..."
 cd "$(dirname "$0")"
 git pull
+echo "Сборка frontend..."
+docker run --rm -v "$(pwd)/frontend:/app" -w /app -e NODE_OPTIONS="--max-old-space-size=512" node:20-alpine sh -c "npm install --no-audit --no-fund && npm run build"
+echo "Сборка backend и запуск..."
 docker compose -f docker-compose.prod.yml up -d --build
 echo "Обновление завершено!"
 docker compose -f docker-compose.prod.yml ps
