@@ -6,11 +6,15 @@ const ICE_SERVERS: RTCConfiguration = {
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
     {
-      urls: 'turn:maksiktopik.ru:3478',
+      urls: [
+        'turn:maksiktopik.ru:3478',
+        'turn:maksiktopik.ru:3478?transport=tcp',
+      ],
       username: 'telemost',
       credential: 'TeleMost2024Secure',
     },
   ],
+  iceCandidatePoolSize: 10,
 }
 
 interface UseWebRTCProps {
@@ -102,8 +106,14 @@ export function useWebRTC({ roomSlug, token, displayName, avatarUrl }: UseWebRTC
     }
 
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-        removeParticipant(remoteId)
+      if (pc.connectionState === 'failed') {
+        pc.restartIce()
+      }
+    }
+
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === 'failed') {
+        pc.restartIce()
       }
     }
 
