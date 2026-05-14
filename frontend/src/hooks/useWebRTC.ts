@@ -22,9 +22,12 @@ interface UseWebRTCProps {
   token: string
   displayName: string
   avatarUrl: string | null
+  emoji?: string | null
+  nameColor?: string | null
+  profileColor?: string | null
 }
 
-export function useWebRTC({ roomSlug, token, displayName, avatarUrl }: UseWebRTCProps) {
+export function useWebRTC({ roomSlug, token, displayName, avatarUrl, emoji, nameColor, profileColor }: UseWebRTCProps) {
   const [participants, setParticipants] = useState<Map<string, Participant>>(new Map())
   const [localStream, setLocalStream] = useState<MediaStream | null>(null)
   const [myId, setMyId] = useState<string>('')
@@ -181,6 +184,9 @@ export function useWebRTC({ roomSlug, token, displayName, avatarUrl }: UseWebRTC
           token,
           display_name: displayName,
           avatar_url: avatarUrl,
+          emoji: emoji || null,
+          name_color: nameColor || null,
+          profile_color: profileColor || null,
         }))
         setIsConnected(true)
       }
@@ -196,6 +202,9 @@ export function useWebRTC({ roomSlug, token, displayName, avatarUrl }: UseWebRTC
                 updateParticipant(p.user_id, {
                   display_name: p.display_name,
                   avatar_url: p.avatar_url,
+                  emoji: p.emoji,
+                  name_color: p.name_color,
+                  profile_color: p.profile_color,
                 })
                 // Create offer for existing participants
                 const pc = createPeerConnection(p.user_id, p.display_name, p.avatar_url)
@@ -216,6 +225,9 @@ export function useWebRTC({ roomSlug, token, displayName, avatarUrl }: UseWebRTC
             updateParticipant(data.user_id, {
               display_name: data.display_name,
               avatar_url: data.avatar_url,
+              emoji: data.emoji,
+              name_color: data.name_color,
+              profile_color: data.profile_color,
             })
             break
           }
@@ -273,7 +285,7 @@ export function useWebRTC({ roomSlug, token, displayName, avatarUrl }: UseWebRTC
       console.error('Failed to connect:', err)
       throw err
     }
-  }, [roomSlug, token, displayName, avatarUrl, createPeerConnection, updateParticipant, removeParticipant, startSpeakingDetection])
+  }, [roomSlug, token, displayName, avatarUrl, emoji, nameColor, profileColor, createPeerConnection, updateParticipant, removeParticipant, startSpeakingDetection])
 
   const disconnect = useCallback(() => {
     if (speakingIntervalRef.current) {

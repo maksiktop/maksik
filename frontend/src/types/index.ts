@@ -3,6 +3,9 @@ export interface User {
   username: string
   display_name: string
   avatar_url: string | null
+  emoji: string | null
+  name_color: string | null
+  profile_color: string | null
   is_guest: boolean
   created_at: string
 }
@@ -36,6 +39,9 @@ export interface Participant {
   user_id: string
   display_name: string
   avatar_url: string | null
+  emoji?: string | null
+  name_color?: string | null
+  profile_color?: string | null
   stream?: MediaStream
   is_speaking?: boolean
 }

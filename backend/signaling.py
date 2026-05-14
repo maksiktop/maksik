@@ -39,6 +39,9 @@ def get_room_participants(room_slug: str) -> list[dict]:
             "user_id": uid,
             "display_name": info.get("display_name", "Unknown"),
             "avatar_url": info.get("avatar_url"),
+            "emoji": info.get("emoji"),
+            "name_color": info.get("name_color"),
+            "profile_color": info.get("profile_color"),
         })
     return participants
 
@@ -71,6 +74,9 @@ async def websocket_room(websocket: WebSocket, room_slug: str):
         user_info[current_user_id] = {
             "display_name": auth_data.get("display_name", "Unknown"),
             "avatar_url": auth_data.get("avatar_url"),
+            "emoji": auth_data.get("emoji"),
+            "name_color": auth_data.get("name_color"),
+            "profile_color": auth_data.get("profile_color"),
         }
 
         # Join room
@@ -84,6 +90,9 @@ async def websocket_room(websocket: WebSocket, room_slug: str):
             "user_id": current_user_id,
             "display_name": auth_data.get("display_name", "Unknown"),
             "avatar_url": auth_data.get("avatar_url"),
+            "emoji": auth_data.get("emoji"),
+            "name_color": auth_data.get("name_color"),
+            "profile_color": auth_data.get("profile_color"),
         }, exclude_user=current_user_id)
 
         # Send current participants to new peer
@@ -101,11 +110,15 @@ async def websocket_room(websocket: WebSocket, room_slug: str):
             if msg_type in ("offer", "answer", "ice_candidate"):
                 target_id = data.get("target_id")
                 if target_id and room_slug in rooms and target_id in rooms[room_slug]:
+                    info = user_info.get(current_user_id, {})
                     forward = {
                         "type": msg_type,
                         "from_id": current_user_id,
-                        "display_name": user_info.get(current_user_id, {}).get("display_name", "Unknown"),
-                        "avatar_url": user_info.get(current_user_id, {}).get("avatar_url"),
+                        "display_name": info.get("display_name", "Unknown"),
+                        "avatar_url": info.get("avatar_url"),
+                        "emoji": info.get("emoji"),
+                        "name_color": info.get("name_color"),
+                        "profile_color": info.get("profile_color"),
                     }
                     if msg_type == "offer":
                         forward["sdp"] = data.get("sdp")

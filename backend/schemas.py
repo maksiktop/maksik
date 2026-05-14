@@ -31,6 +31,9 @@ class UserResponse(BaseModel):
     username: str
     display_name: str
     avatar_url: str | None
+    emoji: str | None = None
+    name_color: str | None = None
+    profile_color: str | None = None
     is_guest: bool
     created_at: datetime
 
@@ -39,6 +42,9 @@ class UserResponse(BaseModel):
 
 class UserUpdate(BaseModel):
     display_name: str | None = None
+    emoji: str | None = None
+    name_color: str | None = None
+    profile_color: str | None = None
 
 
 # --- Room ---

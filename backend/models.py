@@ -19,6 +19,9 @@ class User(Base):
     display_name: Mapped[str] = mapped_column(String(100))
     password_hash: Mapped[str] = mapped_column(String(255))
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    emoji: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    name_color: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    profile_color: Mapped[str | None] = mapped_column(String(7), nullable=True)
     is_guest: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 

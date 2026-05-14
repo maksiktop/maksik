@@ -32,6 +32,9 @@ export default function Room() {
     token: token || '',
     displayName: user?.display_name || 'Guest',
     avatarUrl: user?.avatar_url || null,
+    emoji: user?.emoji,
+    nameColor: user?.name_color,
+    profileColor: user?.profile_color,
   })
 
   useEffect(() => {
@@ -346,6 +349,9 @@ export default function Room() {
                 stream={webrtc.localStream}
                 displayName={user?.display_name || 'Вы'}
                 avatarUrl={user?.avatar_url || null}
+                emoji={user?.emoji}
+                nameColor={user?.name_color}
+                profileColor={user?.profile_color}
                 isMuted={webrtc.isMuted}
                 isVideoOff={webrtc.isVideoOff}
                 isSpeaking={webrtc.speakingUsers.has(webrtc.myId)}
@@ -359,6 +365,9 @@ export default function Room() {
                   stream={p.stream || null}
                   displayName={p.display_name}
                   avatarUrl={p.avatar_url}
+                  emoji={p.emoji}
+                  nameColor={p.name_color}
+                  profileColor={p.profile_color}
                   isSpeaking={webrtc.speakingUsers.has(p.user_id)}
                 />
               ))}
@@ -378,6 +387,9 @@ export default function Room() {
                     stream={activeSpeaker[1].stream || null}
                     displayName={activeSpeaker[1].display_name}
                     avatarUrl={activeSpeaker[1].avatar_url}
+                    emoji={activeSpeaker[1].emoji}
+                    nameColor={activeSpeaker[1].name_color}
+                    profileColor={activeSpeaker[1].profile_color}
                     isSpeaking
                     size="large"
                   />
@@ -386,6 +398,9 @@ export default function Room() {
                     stream={webrtc.localStream}
                     displayName={user?.display_name || 'Вы'}
                     avatarUrl={user?.avatar_url || null}
+                    emoji={user?.emoji}
+                    nameColor={user?.name_color}
+                    profileColor={user?.profile_color}
                     isMuted={webrtc.isMuted}
                     isVideoOff={webrtc.isVideoOff}
                     isLocal
@@ -404,6 +419,9 @@ export default function Room() {
                         stream={webrtc.localStream}
                         displayName={user?.display_name || 'Вы'}
                         avatarUrl={user?.avatar_url || null}
+                        emoji={user?.emoji}
+                        nameColor={user?.name_color}
+                        profileColor={user?.profile_color}
                         isMuted={webrtc.isMuted}
                         isVideoOff={webrtc.isVideoOff}
                         isSpeaking={webrtc.speakingUsers.has(webrtc.myId)}
@@ -420,6 +438,9 @@ export default function Room() {
                           stream={p.stream || null}
                           displayName={p.display_name}
                           avatarUrl={p.avatar_url}
+                          emoji={p.emoji}
+                          nameColor={p.name_color}
+                          profileColor={p.profile_color}
                           isSpeaking={webrtc.speakingUsers.has(p.user_id)}
                           size="small"
                         />

@@ -7,6 +7,9 @@ interface VideoPlayerProps {
   stream: MediaStream | null
   displayName: string
   avatarUrl: string | null
+  emoji?: string | null
+  nameColor?: string | null
+  profileColor?: string | null
   isMuted?: boolean
   isVideoOff?: boolean
   isSpeaking?: boolean
@@ -18,6 +21,9 @@ export default function VideoPlayer({
   stream,
   displayName,
   avatarUrl,
+  emoji,
+  nameColor,
+  profileColor,
   isMuted,
   isVideoOff,
   isSpeaking,
@@ -40,6 +46,10 @@ export default function VideoPlayer({
     large: 'aspect-video min-h-[200px] sm:min-h-[400px]',
   }
 
+  const borderStyle = profileColor
+    ? { borderColor: profileColor, borderWidth: '2px', borderStyle: 'solid' as const }
+    : undefined
+
   return (
     <motion.div
       layout
@@ -49,6 +59,7 @@ export default function VideoPlayer({
       className={`relative rounded-2xl overflow-hidden glass ${sizeClasses[size]} ${
         isSpeaking ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-dark-900' : ''
       }`}
+      style={!isSpeaking ? borderStyle : undefined}
     >
       {hasVideo ? (
         <video
@@ -60,7 +71,10 @@ export default function VideoPlayer({
           style={isLocal ? { transform: 'scaleX(-1)' } : undefined}
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-dark-800">
+        <div
+          className="w-full h-full flex items-center justify-center bg-dark-800"
+          style={profileColor ? { backgroundColor: `${profileColor}20` } : undefined}
+        >
           <Avatar
             src={avatarUrl}
             name={displayName}
@@ -80,7 +94,10 @@ export default function VideoPlayer({
               className="w-2 h-2 rounded-full bg-green-400"
             />
           )}
-          <span>{displayName}{isLocal ? ' (Вы)' : ''}</span>
+          {emoji && <span className="text-sm">{emoji}</span>}
+          <span style={nameColor ? { color: nameColor } : undefined}>
+            {displayName}{isLocal ? ' (Вы)' : ''}
+          </span>
         </div>
         {isMuted && (
           <div className="px-2 py-1 rounded-lg bg-red-500/80 backdrop-blur-sm">

@@ -42,7 +42,10 @@ export default function RoomCard({ room, index }: RoomCardProps) {
                 {room.owner && (
                   <div className="flex items-center gap-1">
                     <Users className="w-3 h-3" />
-                    <span>{room.owner.display_name}</span>
+                    <span style={{ color: room.owner.name_color || undefined }}>
+                      {room.owner.emoji && <span className="mr-0.5">{room.owner.emoji}</span>}
+                      {room.owner.display_name}
+                    </span>
                   </div>
                 )}
               </div>

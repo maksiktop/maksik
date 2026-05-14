@@ -82,6 +82,12 @@ async def update_me(
 ):
     if data.display_name is not None:
         user.display_name = data.display_name
+    if data.emoji is not None:
+        user.emoji = data.emoji if data.emoji else None
+    if data.name_color is not None:
+        user.name_color = data.name_color if data.name_color else None
+    if data.profile_color is not None:
+        user.profile_color = data.profile_color if data.profile_color else None
     await db.commit()
     await db.refresh(user)
     return UserResponse.model_validate(user)

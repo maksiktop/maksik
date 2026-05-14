@@ -59,7 +59,10 @@ export default function Navbar() {
                 </Link>
                 <Link to="/profile" className="flex items-center gap-2">
                   <Avatar src={user.avatar_url} name={user.display_name} size="sm" />
-                  <span className="text-sm text-dark-300">{user.display_name}</span>
+                  <span className="text-sm" style={{ color: user.name_color || undefined }}>
+                    {user.emoji && <span className="mr-1">{user.emoji}</span>}
+                    {user.display_name}
+                  </span>
                 </Link>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -124,7 +127,10 @@ export default function Navbar() {
                   </Link>
                   <Link to="/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl glass-hover text-sm">
                     <Avatar src={user.avatar_url} name={user.display_name} size="sm" />
-                    {user.display_name}
+                    <span style={{ color: user.name_color || undefined }}>
+                      {user.emoji && <span className="mr-1">{user.emoji}</span>}
+                      {user.display_name}
+                    </span>
                   </Link>
                   <button onClick={() => { handleLogout(); setMobileOpen(false) }} className="flex items-center gap-3 px-3 py-3 rounded-xl glass-hover text-sm text-red-400 w-full">
                     <LogOut className="w-4 h-4" /> Выйти
